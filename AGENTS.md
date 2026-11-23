@@ -1,10 +1,10 @@
 # workbench
 
-**shelf-1 is done.** Do not start shelf-2, shelf-3, shelf-4, shelf-5, or shelf-6 unless a human names that milestone. Do not start shelf-7 unless a human asks to publish.
+**shelf-2 is done.** Do not start shelf-3, shelf-4, shelf-5, or shelf-6 unless a human names that milestone. Do not start shelf-7 unless a human asks to publish.
 
 Track: `docs/agents/shelf-milestones.md`.
 
-Northstar document: `docs/northstar.md` (shelf-2).
+Northstar document: `docs/northstar.md`.
 
 `make help` lists targets.
 

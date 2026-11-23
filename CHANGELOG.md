@@ -12,3 +12,5 @@ measured close-out. The same numbers live in `changelog.jsonl`.
 
 - Record the shelf release plan and the jf release surface. `make release` writes `VERSION` only.
   (size S, tokens 967719, cost $0.29, calls 14, diff 6 files, +150 -0)
+- Fill the northstar and the public menu, and rename the directory to workbench.
+  (size S, tokens 2191318, cost $0.54, calls 24, diff 4 files, +69 -18)
