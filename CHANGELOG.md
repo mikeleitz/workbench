@@ -16,3 +16,5 @@ measured close-out. The same numbers live in `changelog.jsonl`.
   (size S, tokens 2191318, cost $0.54, calls 24, diff 4 files, +69 -18)
 - Add the portable skills and `install.sh`. meetup-prep stays private because it names personal projects.
   (size L, tokens 2191318, cost $0.54, calls 24, diff 21 files, +3750 -15)
+- Add `skills/create-makefile`. Office paths are examples.
+  (size L, tokens 2191318, cost $0.54, calls 24, diff 5 files, +1795 -4)
