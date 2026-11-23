@@ -1,0 +1,14 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Each notable bullet ends with the size, the token figure, and the
+measured close-out. The same numbers live in `changelog.jsonl`.
+
+## [Unreleased]
+
+### Added
+
+- Record the shelf release plan and the jf release surface. `make release` writes `VERSION` only.
+  (size S, tokens 967719, cost $0.29, calls 14, diff 6 files, +150 -0)
