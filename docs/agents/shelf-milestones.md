@@ -1,6 +1,6 @@
 # shelf: public workbench shelf
 
-**shelf-2 is done.** Do not start shelf-3, shelf-4, shelf-5, or shelf-6 unless a human names that milestone. Do not start shelf-7 unless a human asks to publish.
+**shelf-3 is done.** Do not start shelf-4, shelf-5, or shelf-6 unless a human names that milestone. Do not start shelf-7 unless a human asks to publish.
 
 Sizes are agent session cost. See `CHANGELOG.md` and `changelog.jsonl`.
 
@@ -10,7 +10,7 @@ Sizes are agent session cost. See `CHANGELOG.md` and `changelog.jsonl`.
 |---------|--------------------|------|-------------|
 | shelf-1 | Approve the plan   | S    | done        |
 | shelf-2 | Northstar and menu | S    | done        |
-| shelf-3 | Portable skills    | L    | not started |
+| shelf-3 | Portable skills    | L    | done        |
 | shelf-4 | Makefile skill     | L    | not started |
 | shelf-5 | Ship patterns      | L    | not started |
 | shelf-6 | Catalog pointer    | S    | not started |
@@ -22,12 +22,12 @@ Sizes are agent session cost. See `CHANGELOG.md` and `changelog.jsonl`.
 |---------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | shelf-1 | `docs/agents/shelf-milestones.md` and an AGENTS.md pointer are in the repo. `make check` passes. No skills yet.                                                                              |
 | shelf-2 | `docs/northstar.md` is filled. README lists the skills, links ai-milestoning, database-s3-backup, and simpleselfhost, and says the private lab stays on Gitea. The directory is `workbench`. |
+| shelf-3 | `install.sh` copies the portable skills into an agent skills directory. SSO, voice, Tailwind, and the plainkit private rule are absent.                                                      |
 
 ## Exits (not started)
 
 | ID      | Exit                                                                                                                                    |
 |---------|-----------------------------------------------------------------------------------------------------------------------------------------|
-| shelf-3 | `install.sh` copies the portable skills into an agent skills directory. SSO, voice, Tailwind, and the plainkit private rule are absent. |
 | shelf-4 | `skills/create-makefile` can be followed on another machine. Office paths are examples.                                                 |
 | shelf-5 | `skills/woodpecker` and `patterns/` use example hosts. `make check` still passes.                                                       |
 | shelf-6 | `CATALOG.md` in grok-skill-files points at workbench for the public skills.                                                             |
@@ -40,3 +40,4 @@ Sizes are agent session cost. See `CHANGELOG.md` and `changelog.jsonl`.
 3. Live compose, DNS, proxy maps, and backup profiles stay on Gitea. Public patterns use example hosts.
 4. `database-s3-backup` and `simpleselfhost` stay their own repos. This repo links them.
 5. The local directory is `workbench`.
+6. meetup-prep stays private. It names personal projects and a customer.

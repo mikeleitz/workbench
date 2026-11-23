@@ -14,3 +14,5 @@ measured close-out. The same numbers live in `changelog.jsonl`.
   (size S, tokens 967719, cost $0.29, calls 14, diff 6 files, +150 -0)
 - Fill the northstar and the public menu, and rename the directory to workbench.
   (size S, tokens 2191318, cost $0.54, calls 24, diff 4 files, +69 -18)
+- Add the portable skills and `install.sh`. meetup-prep stays private because it names personal projects.
+  (size L, tokens 2191318, cost $0.54, calls 24, diff 21 files, +3750 -15)

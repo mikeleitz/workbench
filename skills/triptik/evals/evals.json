@@ -1,0 +1,32 @@
+{
+  "skill": "triptik",
+  "test_cases": [
+    {
+      "name": "germantown_walking_tour",
+      "input": "Make me a AAA Triptik style pocket map for a Germantown Nashville walking tour starting at Barrel Proof with stops at the historic streets, Bicentennial Mall, and Farmers Market",
+      "assertions": [
+        "Generates a vintage map image",
+        "Creates a two-sided PDF with map on front and stop details on back",
+        "Renders the PDF for download",
+        "Includes print/fold instructions"
+      ]
+    },
+    {
+      "name": "simple_neighborhood_loop",
+      "input": "Can you make a foldable Triptik for a short walk around downtown with 4 stops?",
+      "assertions": [
+        "Asks for or uses provided stop details",
+        "Produces printable two-page PDF",
+        "Map has numbered red route"
+      ]
+    },
+    {
+      "name": "with_details_request",
+      "input": "I love the map. Can you put the location details on the other side so I can print and fold it?",
+      "assertions": [
+        "Creates reverse side with interesting facts for each stop",
+        "Delivers ready-to-print PDF"
+      ]
+    }
+  ]
+}

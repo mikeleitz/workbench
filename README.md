@@ -14,17 +14,22 @@ Northstar: `docs/northstar.md`. Track: `docs/agents/shelf-milestones.md`.
 
 ## Skills and patterns
 
-Each skill is a directory under `skills/`. Copy that directory into your agent's skills folder.
+Each skill is a directory under `skills/`. `install.sh` copies one or all of them into an agent skills directory. The default destination is `~/.grok/skills`.
 
-| Skill                   | What you copy it for                                                                 |
-|-------------------------|--------------------------------------------------------------------------------------|
-| static-website          | A complete static site in plain HTML, CSS, and JS                                    |
-| mise                    | Pin language and tool versions in the repo                                           |
-| create-storyden-plugin  | A Storyden plugin: Go SDK, manifest, events, and a supervised zip                    |
-| meetup-prep             | Prep for a meetup, coffee chat, or conference                                        |
-| triptik                 | A pocket walking-tour map in the old AAA Triptik shape                               |
-| create-makefile         | A Makefile with `make help`, `make check`, and a release that writes version files   |
-| woodpecker              | A Woodpecker pipeline that tests before it publishes, with image tags from git       |
+```bash
+./install.sh
+./install.sh mise
+./install.sh -d "$HOME/agent-skills" static-website triptik
+```
+
+| Skill                  | What you copy it for                                                               |
+|------------------------|------------------------------------------------------------------------------------|
+| static-website         | A complete static site in plain HTML, CSS, and JS                                  |
+| mise                   | Pin language and tool versions in the repo                                         |
+| create-storyden-plugin | A Storyden plugin: Go SDK, manifest, events, and a supervised zip                  |
+| triptik                | A pocket walking-tour map in the old AAA Triptik shape                             |
+| create-makefile        | A Makefile with `make help`, `make check`, and a release that writes version files |
+| woodpecker             | A Woodpecker pipeline that tests before it publishes, with image tags from git     |
 
 `patterns/` holds the app layout, a compose skeleton, and Woodpecker examples. Hosts in those files are examples.
 

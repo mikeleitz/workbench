@@ -1,0 +1,11 @@
+{
+  "skill": "triptik",
+  "test_cases": [
+    {"input": "make me a triptik map", "should_trigger": true},
+    {"input": "AAA style pocket map for a walking tour", "should_trigger": true},
+    {"input": "printable foldable route guide with details on the back", "should_trigger": true},
+    {"input": "generate a regular google maps screenshot", "should_trigger": false},
+    {"input": "just tell me the directions", "should_trigger": false},
+    {"input": "create a vintage strip map I can print and fold", "should_trigger": true}
+  ]
+}
