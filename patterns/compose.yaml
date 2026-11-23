@@ -1,0 +1,18 @@
+# Example compose for an application. Hosts are examples.
+# Keep only the services this product has.
+# Local make up may pass --build. Coolify runs up -d and pulls these tags.
+# Every service sets pull_policy: always.
+
+services:
+  db:
+    image: postgres:16-alpine
+    pull_policy: always
+  service:
+    image: ${APP_SERVICE_IMAGE:-registry.example.com/ns/app-service:latest}
+    pull_policy: always
+  ui:
+    image: ${APP_UI_IMAGE:-registry.example.com/ns/app-ui:latest}
+    pull_policy: always
+  website:
+    image: ${APP_WEBSITE_IMAGE:-registry.example.com/ns/app-website:latest}
+    pull_policy: always

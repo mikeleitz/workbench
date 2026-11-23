@@ -1,0 +1,63 @@
+# Example Woodpecker pipeline. Hosts are examples.
+# PR runs the test. Push, tag, and manual publish the image, then call Coolify.
+# A coolify_project_uuid value of skip skips the deploy call.
+# Full templates: skills/woodpecker/references/templates.md
+
+when:
+  event:
+    - push
+    - pull_request
+    - tag
+    - manual
+  branch:
+    - main
+
+steps:
+  test:
+    image: golang:1.24
+    commands:
+      - test -z "$$(gofmt -l .)" || (echo "gofmt needed:" && gofmt -l . && exit 1)
+      - go vet ./...
+      - go test ./...
+    when:
+      event: [push, pull_request, tag, manual]
+
+  publish-service:
+    image: woodpeckerci/plugin-docker-buildx:6
+    settings:
+      repo: registry.example.com/ns/app-service
+      registry: registry.example.com
+      dockerfile: service/Dockerfile
+      platforms: linux/arm64/v8
+      auto_tag: true
+      default_tag: rolling
+      tags:
+        - ${CI_COMMIT_SHA}
+      logins:
+        - registry: registry.example.com
+          username:
+            from_secret: registry_username
+          password:
+            from_secret: registry_password
+    depends_on: [test]
+    when:
+      event: [push, tag, manual]
+
+  coolify-deploy:
+    image: curlimages/curl:latest
+    commands:
+      - |
+        if [ -z "$${COOLIFY_PROJECT_UUID:-}" ] || [ "$${COOLIFY_PROJECT_UUID}" = "skip" ]; then
+          echo "coolify_project_uuid is skip. Skipping Coolify deploy."
+          exit 0
+        fi
+        curl -fsS -X GET "http://coolify.example.com:8000/api/v1/deploy?uuid=$${COOLIFY_PROJECT_UUID}&force=true" \
+          -H "Authorization: bearer $${COOLIFY_API_TOKEN}"
+    environment:
+      COOLIFY_API_TOKEN:
+        from_secret: woodpecker_coolify_api_token
+      COOLIFY_PROJECT_UUID:
+        from_secret: coolify_project_uuid
+    depends_on: [publish-service]
+    when:
+      event: [push, manual]
