@@ -1,6 +1,6 @@
 # shelf: public workbench shelf
 
-**shelf-5 is done.** Do not start shelf-6 unless a human names that milestone. Do not start shelf-7 unless a human asks to publish.
+**shelf-6 is done.** Do not start shelf-7 unless a human asks to publish.
 
 Sizes are agent session cost. See `CHANGELOG.md` and `changelog.jsonl`.
 
@@ -13,7 +13,7 @@ Sizes are agent session cost. See `CHANGELOG.md` and `changelog.jsonl`.
 | shelf-3 | Portable skills    | L    | done        |
 | shelf-4 | Makefile skill     | L    | done        |
 | shelf-5 | Ship patterns      | L    | done        |
-| shelf-6 | Catalog pointer    | S    | not started |
+| shelf-6 | Catalog pointer    | S    | done        |
 | shelf-7 | GitHub publish     | S    | not started |
 
 ## Exits (shipped)
@@ -25,13 +25,13 @@ Sizes are agent session cost. See `CHANGELOG.md` and `changelog.jsonl`.
 | shelf-3 | `install.sh` copies the portable skills into an agent skills directory. SSO, voice, Tailwind, and the plainkit private rule are absent.                                                      |
 | shelf-4 | `skills/create-makefile` can be followed on another machine. Office paths are examples.                                                                                                      |
 | shelf-5 | `skills/woodpecker` and `patterns/` use example hosts. `make check` still passes.                                                                                                            |
+| shelf-6 | `CATALOG.md` in grok-skill-files points at workbench for the public skills.                                                                                                                  |
 
 ## Exits (not started)
 
-| ID      | Exit                                                                                                                                    |
-|---------|-----------------------------------------------------------------------------------------------------------------------------------------|
-| shelf-6 | `CATALOG.md` in grok-skill-files points at workbench for the public skills.                                                             |
-| shelf-7 | The GitHub repo matches this tree. Do not start unless a human asks.                                                                    |
+| ID      | Exit                                                                 |
+|---------|----------------------------------------------------------------------|
+| shelf-7 | The GitHub repo matches this tree. Do not start unless a human asks. |
 
 ## Defaults
 

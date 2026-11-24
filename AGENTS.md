@@ -1,6 +1,6 @@
 # workbench
 
-**shelf-5 is done.** Do not start shelf-6 unless a human names that milestone. Do not start shelf-7 unless a human asks to publish.
+**shelf-6 is done.** Do not start shelf-7 unless a human asks to publish.
 
 Track: `docs/agents/shelf-milestones.md`.
 

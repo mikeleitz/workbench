@@ -20,3 +20,5 @@ measured close-out. The same numbers live in `changelog.jsonl`.
   (size L, tokens 2191318, cost $0.54, calls 24, diff 5 files, +1795 -4)
 - Add `skills/woodpecker` and `patterns/`. Hosts are examples.
   (size L, tokens 2191318, cost $0.54, calls 24, diff 8 files, +1226 -4)
+- Point the private skill catalog at workbench for the public skills.
+  (size S, tokens 2191318, cost $0.54, calls 24, diff 2 files, +7 -7)
