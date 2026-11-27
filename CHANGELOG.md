@@ -22,3 +22,5 @@ measured close-out. The same numbers live in `changelog.jsonl`.
   (size L, tokens 2191318, cost $0.54, calls 24, diff 8 files, +1226 -4)
 - Point the private skill catalog at workbench for the public skills.
   (size S, tokens 2191318, cost $0.54, calls 24, diff 2 files, +7 -7)
+- License the shelf under MIT. The Lickety Script notice uses the same text.
+  (size XS, tokens 1165003, cost $0.28, calls 21, diff 4 files, +44 -11)

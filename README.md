@@ -44,3 +44,7 @@ Each skill is a directory under `skills/`. `install.sh` copies one or all of the
 ## What stays private
 
 The live lab stays on private Gitea: compose for the office, DNS, proxy maps, and backup profiles. So do the SSO notes, the voice skill, the Tailwind license notes, and the plainkit private rule.
+
+## License
+
+[MIT](LICENSE). Copyright (c) 2026 Leitz.
