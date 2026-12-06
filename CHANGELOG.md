@@ -29,5 +29,7 @@ measured close-out. The same numbers live in `changelog.jsonl`.
 
 ### Changed
 
+- A Quarkus `.dockerignore` that starts with `*` must re-include `VERSION` when the Dockerfile copies that file. Otherwise the image build fails with `/VERSION` not found.
+  (size XS, tokens 12976353, cost $2.83, calls 103, diff 1 file, +2 -0)
 - Teach the public Woodpecker skill both release models, with example hosts. Add `patterns/woodpecker-jf.yml`. Coolify deploy examples use POST. The Makefile and mise skills point at the same split.
   (size M, tokens 6735153, cost $1.39, calls 54, diff 10 files, +352 -116)

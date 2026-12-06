@@ -444,6 +444,7 @@ Quarkus `%test` Dev Services starts Postgres through the Docker socket. The step
 
 - Before that native component's work is done, run the same build on the laptop. On macOS add `-Dquarkus.native.container-build=true`. Do not add `container-build` on this Linux agent. A JVM test is not that build. The gate is `patterns/app-layout.md`.
 - The native image is published from this pipeline to the registry on push and manual.
+- A Quarkus `.dockerignore` that starts with `*` sends only the paths it re-includes. `COPY VERSION` needs `!VERSION` in that file. Without it, BuildKit fails with `/VERSION` not found. The host version check does not add the file to the Docker context.
 - If the repo also has a UI or website image, those publish steps live in this same pipeline. Name them `publish-ui` and `publish-website`. `website/` is its own image. An existing `build-api` step stays until a human asks to rename it.
 - Mount the Gradle cache volume when agents support it.
 - Registry publish credentials use `ORG_GRADLE_PROJECT_registryUsername` and the matching password secret.
@@ -619,6 +620,7 @@ Use `$$` so the container shell sees `$`. Copy this step from `references/templa
 - [ ] Java steps, including the native build, set `backend_options.docker.user` to `root`
 - [ ] A Quarkus Dev Services test step mounts `/var/run/docker.sock` and sets `DOCKER_HOST`
 - [ ] A native Quarkus Gradle build sets `quarkus.package.jar.enabled` to false
+- [ ] A Dockerfile `COPY` of `VERSION`, or any path outside `build/`, is re-included in `.dockerignore`
 - [ ] A change to a Java native component has a successful native build on the laptop (`patterns/app-layout.md`)
 - [ ] Two or more Java native images are separate workflows, each on a different agent `role` (`check.yml`, `native-api.yml`, `native-worker.yml`, `deploy.yml`)
 
