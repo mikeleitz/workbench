@@ -1,6 +1,6 @@
 # workbench
 
-Scripts, agent skills, and homelab ship patterns worth copying. Take one piece.
+Scripts, agent skills, pasteable prompts, and homelab ship patterns worth copying. Take one piece.
 
 `make help` lists targets.
 
@@ -32,6 +32,14 @@ Each skill is a directory under `skills/`. `install.sh` copies one or all of the
 | woodpecker             | A Woodpecker pipeline that tests before it publishes, with image tags from git     |
 
 `patterns/` holds the app layout, a compose skeleton, and Woodpecker examples. Hosts in those files are examples.
+
+## Prompts
+
+Pasteable prompts for a general assistant. These are not agent skills. `install.sh` does not copy them.
+
+| Prompt                                                    | What you copy it for                                                                                                        |
+|-----------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------|
+| [clean-marketing-email](prompts/clean-marketing-email.md) | Clean marketing email from your inbox. The assistant shows senders in batches and only unsubscribes from the ones you pick. |
 
 ## Also public
 

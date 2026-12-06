@@ -24,3 +24,5 @@ measured close-out. The same numbers live in `changelog.jsonl`.
   (size S, tokens 2191318, cost $0.54, calls 24, diff 2 files, +7 -7)
 - License the shelf under MIT. The Lickety Script notice uses the same text.
   (size XS, tokens 1165003, cost $0.28, calls 21, diff 4 files, +44 -11)
+- Add a pasteable inbox cleanup prompt under `prompts/`. It is not an agent skill, and `install.sh` does not copy it.
+  (size XS, tokens 15000, est, diff 3 files, +58 -4)
