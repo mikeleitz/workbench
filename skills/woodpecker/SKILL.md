@@ -3,8 +3,8 @@ name: woodpecker
 description: >
   Author or update Woodpecker CI pipelines (.woodpecker.yml or
   .woodpecker/*.yml): validate-then-publish layout, event/when filters,
-  private registry docker-buildx, git-driven image versioning (auto_tag,
-  SemVer from git tags, commit SHA), secrets hygiene, and alignment with
+  private registry docker-buildx, image tags from a committed version
+  file or from git tags (auto_tag, commit SHA), secrets hygiene, and alignment with
   example hosts. Use when the user mentions Woodpecker,
   .woodpecker.yml, CI image tags, auto_tag, Coolify deploy from Woodpecker,
   or runs /woodpecker. A Java native change is not done until that
@@ -71,22 +71,25 @@ unless the user asks. See the create-makefile Coolify playbook.
    - How Coolify/compose pulls the image (`latest`, SHA, SemVer)
    - Builder from `patterns/app-layout.md` (Woodpecker for every image, Coolify Nixpacks, or no pipeline)
 
-3. **Choose publish model** (see Versioning)
-   - Continuous deploy on main (SHA + rolling tag), and/or
-   - SemVer releases from **git tags** via `auto_tag`
+3. **Choose publish model** (see Versioning). Match the Makefile. Do not mix them.
+   - **jf (default when `make release` writes version files only):** events are `push`, `pull_request`, and `manual`. No `tag` event. `check-release-version` writes `.tags` from the committed version file: SHA, `latest`, `X.Y.Z`, `vX.Y.Z`. Publish uses `tags_file: .tags` and does not set `auto_tag`.
+   - **Legacy `auto_tag`:** `make release` pushes an annotated git tag. Events include `tag`. SemVer image tags come from that tag.
+   - **SHA + rolling tag:** continuous deploy with no SemVer, when the repo has no release version.
 
 4. **Write pipeline**
    - Header comment: events, tags produced, secrets required, and that `coolify_project_uuid` value `skip` skips deploy
    - **test/validate** on PR + push
-   - **publish** only on push/tag/manual (not PR)
+   - **publish** on push and manual. Add `tag` only for the legacy `auto_tag` model. Never on a pull request.
    - One publish step per image that exists: `publish-service`, `publish-ui`, and `publish-website` when that directory exists. An existing `publish-api` step stays until a human asks to rename it
    - Coolify webhook `depends_on` those publish steps. UUID value `skip` skips the call. See `patterns/app-layout.md`
    - Two or more Java native images: one workflow file per native compile, each on a different agent role. See "More than one native build"
    - Pin plugin majors; never hardcode app versions in YAML
 
 5. **Wire docs**
-   - `AGENTS.md` / README: what Woodpecker runs, how to release (`git tag` or
-     `make release vX.Y.Z`)
+   - `AGENTS.md` / README: what Woodpecker runs, and how to release.
+     jf: `printf '%s\n' "message" | jf git commit -r patch`.
+     Legacy: `make release vX.Y.Z` on a clean tree.
+   - If the version file is already ahead of the git tags, say so. With no tags, the first `-r patch` prepares `0.0.1`. Tag the current version first when the next patch should continue from it. Do not create that tag unless a human asks.
 
 6. **Report**
    - Path, events, image tags per event, secrets names (not values)
@@ -98,8 +101,7 @@ unless the user asks. See the create-makefile Coolify playbook.
 1. **Validate before publish.** A green image that never ran tests is worse than
    a failed pipeline. Especially true for backup, auth, and data paths.
 
-2. **Git is the version source of truth.** Image tags are derived from branch,
-   commit SHA, and git tags. Do not edit `v1.0.1` constants into the pipeline.
+2. **The committed tree is the version source.** A jf repo reads the version file on the branch push. The later git tag does not start a second build. A legacy `auto_tag` repo reads the git tag event. Do not edit `v1.0.1` constants into the pipeline.
 
 3. **Mutable tags are pointers; immutable tags are history.**
    - Rolling: `latest`, `rolling`, `edge`
@@ -138,8 +140,8 @@ unless the user asks. See the create-makefile Coolify playbook.
 | #   | Rule                                                                                                                                                            |
 |-----|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | 1   | Separate **test** (or check) from **publish** when the repo ships images                                                                                        |
-| 2   | Publish steps: `when: event: [push, tag, manual]` (or stricter), not every PR                                                                                   |
-| 3   | Image version from git (`auto_tag`, `${CI_COMMIT_SHA}`, `${CI_COMMIT_TAG}`), not hardcoded SemVer in YAML                                                       |
+| 2   | Publish on push and manual. Include `tag` only for legacy `auto_tag`. A jf workflow excludes `tag`. Never publish on `pull_request`                             |
+| 3   | Image tags from `tags_file: .tags` or from git (`auto_tag`, SHA, tag). No hardcoded SemVer in YAML                                                              |
 | 4   | Registry credentials via `from_secret`, never inline                                                                                                            |
 | 5   | Header comment lists events, resulting tags, and secret *names*                                                                                                 |
 | 6   | `depends_on: [test]` (or equivalent) so publish cannot race ahead of failures when using parallel graphs                                                        |
@@ -153,31 +155,49 @@ unless the user asks. See the create-makefile Coolify playbook.
 | 14  | A Quarkus Dev Services test step mounts `/var/run/docker.sock` and sets `DOCKER_HOST` to `unix:///var/run/docker.sock`                                          |
 | 15  | A native Quarkus Gradle build sets `quarkus.package.jar.enabled` to false                                                                                       |
 | 16  | Two or more Java native images are separate `.woodpecker/` workflows, each pinned to a different agent `role`                                                   |
+| 17  | A jf publish step sets `tags_file: .tags`, omits `auto_tag`, and gitignores `.tags`                                                                             |
 
 ### Must not
 
-| #   | Anti-pattern                                                                                |
-|-----|---------------------------------------------------------------------------------------------|
-| 1   | Hardcoded `tags: [app-v1.0.1]` that never changes with releases                             |
-| 2   | Pushing `latest` from pull_request events                                                   |
-| 3   | Single step named for a different project (copy-paste residue)                              |
-| 4   | Unpinned `woodpeckerci/plugin-docker-buildx` when a major exists                            |
-| 5   | Publishing without any test/lint when a cheap gate exists                                   |
-| 6   | Putting secrets in the YAML or in commit messages                                           |
-| 7   | Assuming `branch: main` blocks tag pipelines (it does not)                                  |
-| 8   | A publish pipeline for one non-Java `website` or `ui` that Coolify builds with Nixpacks     |
-| 9   | Publishing only the Java image when the same repo also ships a UI or website image          |
-| 10  | A Coolify webhook that runs before every publish step has finished                          |
-| 11  | An application UI service named `web`, or a website image shared with the UI image          |
-| 12  | A Coolify deploy step that calls the API when the project UUID is `skip`                    |
-| 13  | A Java or Mandrel step that runs as the image default user                                  |
-| 14  | A Dev Services test step with no Docker socket. Postgres never starts                       |
-| 15  | `-Dquarkus.native.enabled=true` without disabling the JAR package                           |
-| 16  | Two Java native compiles in one workflow, or two native workflows pinned to the same `role` |
+| #   | Anti-pattern                                                                                    |
+|-----|-------------------------------------------------------------------------------------------------|
+| 1   | Hardcoded `tags: [app-v1.0.1]` that never changes with releases                                 |
+| 2   | Pushing `latest` from pull_request events                                                       |
+| 3   | Single step named for a different project (copy-paste residue)                                  |
+| 4   | Unpinned `woodpeckerci/plugin-docker-buildx` when a major exists                                |
+| 5   | Publishing without any test/lint when a cheap gate exists                                       |
+| 6   | Putting secrets in the YAML or in commit messages                                               |
+| 7   | Assuming `branch: main` blocks tag pipelines (it does not)                                      |
+| 8   | A publish pipeline for one non-Java `website` or `ui` that Coolify builds with Nixpacks         |
+| 9   | Publishing only the Java image when the same repo also ships a UI or website image              |
+| 10  | A Coolify webhook that runs before every publish step has finished                              |
+| 11  | An application UI service named `web`, or a website image shared with the UI image              |
+| 12  | A Coolify deploy step that calls the API when the project UUID is `skip`                        |
+| 13  | A Java or Mandrel step that runs as the image default user                                      |
+| 14  | A Dev Services test step with no Docker socket. Postgres never starts                           |
+| 15  | `-Dquarkus.native.enabled=true` without disabling the JAR package                               |
+| 16  | Two Java native compiles in one workflow, or two native workflows pinned to the same `role`     |
+| 17  | A jf pipeline whose `when.event` includes `tag`. The separate tag push builds and deploys twice |
 
 ---
 
 ## Pipeline shape (preferred)
+
+### jf version file
+
+```text
+when: push | pull_request | manual
+
+steps:
+  check-release-version → writes .tags; runs on PR, push, and manual
+  test                  → PR + push + manual; depends_on the check
+  publish               → push / manual only; tags_file: .tags; no auto_tag
+  deploy                → Coolify POST on push / manual; depends_on every publish step
+```
+
+Do not list `tag`. jf pushes the commit and the tag separately. The tag push would build and deploy a second time. A `branch: main` filter does not stop that tag push. Copy the YAML from `references/templates.md` section 9.
+
+### Legacy auto_tag
 
 ```text
 when: push | pull_request | tag | manual  (+ branch main for branchy events)
@@ -194,12 +214,14 @@ steps:
 |--------------------------|------------------------------------------------------------|
 | `push`                   | Gate + publish rolling image on default branch             |
 | `pull_request`           | Gate only (or dry-run build)                               |
-| `tag`                    | Gate + SemVer image tags (`auto_tag`)                      |
+| `tag`                    | Legacy `auto_tag` only: gate + SemVer image tags           |
 | `manual`                 | Re-run publish/deploy from UI                              |
 | `cron`                   | Nightly rebuilds; use distinct tags if any                 |
 | `deployment` / `release` | Only if forge/Woodpecker actually emits them for this repo |
 
-### Global `when` example
+A jf workflow omits `tag`.
+
+### Global `when` example (legacy auto_tag)
 
 ```yaml
 when:
@@ -214,7 +236,7 @@ when:
 
 Tag pushes still run: **branch conditions are not applied to tags**.
 
-### Step-level publish guard
+### Step-level publish guard (legacy auto_tag)
 
 ```yaml
   publish:
@@ -238,20 +260,28 @@ Optional: restrict SemVer publish further:
 
 ## Versioning (image tags)
 
-### Two layers
+### Two publish models
+
+Do not mix them in one `release` target. The pipeline YAML is `references/templates.md` section 9. A short copy is `patterns/woodpecker-jf.yml`.
+
+**jf (default for a new repo).** `make release VERSION=X.Y.Z` writes version files only. A human runs `printf '%s\n' "message" | jf git commit -r patch`. That commits, tags, and pushes. The branch push publishes. The separate tag push does not run this pipeline. With no git tags, the first patch prepares `0.0.1`. If the version file is already ahead, tag the current version first. Do not create that tag unless a human asks.
+
+```bash
+printf '%s\n' "message" | jf git commit -r patch
+# branch push: .tags from the version file, then publish and Coolify POST
+```
+
+**Legacy `auto_tag`.** `make release` pushes an annotated git tag. Woodpecker runs on that tag event.
 
 | Layer     | Mechanism                  | Example                                 |
 |-----------|----------------------------|-----------------------------------------|
 | Git       | annotated SemVer tags      | `git tag -a v2.3.1 -m v2.3.1`           |
 | Container | buildx `auto_tag` + extras | `2.3.1`, `2.3`, `2`, `rolling`, `<sha>` |
 
-Release flow (with Makefile if present):
-
 ```bash
 make check
-make commit ready for 2.3.1    # or normal git commit
 make release v2.3.1            # clean tree; annotated tag + push tag
-# Woodpecker tag event → publish SemVer image tags
+# Woodpecker tag event publishes SemVer image tags
 ```
 
 ### What `auto_tag: true` does (plugin-docker-buildx)
@@ -305,6 +335,10 @@ Coolify tracks `latest`; pin to SHA for freeze/rollback.
 Pick **one** primary model per image and document it. A public registry and a
 private registry are fine together when both derive tags from the same git events.
 
+**D. jf version file**
+
+`make release` writes the version file and does not push a tag. Events omit `tag`. `check-release-version` writes `.tags` (SHA, `latest`, `X.Y.Z`, `vX.Y.Z`). Publish sets `tags_file: .tags` and omits `auto_tag`. Gitignore `.tags`. Full YAML: `references/templates.md` section 9 and `patterns/woodpecker-jf.yml`.
+
 ### Never
 
 - Hardcode `app-v1.0.1` in YAML and re-push it on every main build.
@@ -313,15 +347,15 @@ private registry are fine together when both derive tags from the same git event
 
 ### If deploy must use a custom string
 
-Add it **only on tag events**, e.g. raw `${CI_COMMIT_TAG}` (`v2.3.1`) via an
-extra tags entry or the docker-tags plugin. Do not invent a second version in
-the YAML.
+On the legacy `auto_tag` model, add it only on tag events, for example raw `${CI_COMMIT_TAG}` (`v2.3.1`) via an extra tags entry or the docker-tags plugin. A jf pipeline writes `vX.Y.Z` into `.tags` on the branch push. Do not invent a second version in the YAML.
 
 Full matrix and Coolify notes: `references/versioning.md`.
 
 ---
 
 ## docker-buildx settings (homelab defaults)
+
+This block is the legacy `auto_tag` shape. A jf repo uses `tags_file: .tags` and omits `auto_tag`. Copy that pipeline from `references/templates.md` section 9.
 
 ```yaml
   publish:
@@ -516,7 +550,7 @@ Service keys and the Woodpecker 3.18 secret rule are in `patterns/app-layout.md`
           echo "coolify_project_uuid is skip. Skipping Coolify deploy."
           exit 0
         fi
-        curl -fsS -X GET "http://coolify.example.com:8000/api/v1/deploy?uuid=$${COOLIFY_PROJECT_UUID}&force=true" \
+        curl -fsS -X POST "http://coolify.example.com:8000/api/v1/deploy?uuid=$${COOLIFY_PROJECT_UUID}&force=true" \
           -H "Authorization: bearer $${COOLIFY_API_TOKEN}"
     environment:
       COOLIFY_API_TOKEN:
@@ -541,7 +575,7 @@ Use `$$` so the container shell sees `$`. Copy this step from `references/templa
 5. **Unpinned plugins** that break on a major plugin release.
 6. **Dual CI** (Woodpecker + GHA) with different versioning rules and no doc.
 7. **Only `latest`**, so rollbacks require archaeology.
-8. **Editing the pipeline to release** instead of tagging git.
+8. **Editing the pipeline to release.** A legacy repo tags git. A jf repo edits the version file, then the branch push publishes. Do not put the version number in the YAML.
 9. **Two native compiles in one workflow.** They share one agent's memory.
 
 ---
@@ -551,10 +585,9 @@ Use `$$` so the container shell sees `$`. Copy this step from `references/templa
 1. Read existing `.woodpecker*` and sibling pipelines before inventing secret or
    registry names.
 2. Prefer updating an existing file over adding a second conflicting workflow.
-3. When modernizing: remove hardcoded SemVer tags; add `test` + `auto_tag`/SHA.
-4. After changes, restate the tag matrix for push vs tag vs PR in the reply.
-5. If the repo has `make release`, document that it must run on a **clean** tree
-   and that Woodpecker reacts to the **pushed git tag**.
+3. When modernizing: remove hardcoded SemVer tags. Follow the Makefile model. A jf repo gets `tags_file: .tags` and does not set `auto_tag`. A legacy repo gets `test` plus `auto_tag` or SHA.
+4. After changes, restate the tag matrix for push vs tag vs PR, and name the publish model (jf `tags_file`, legacy `auto_tag`, or SHA plus a rolling tag).
+5. Match `make release`. A file-only release may run on a dirty tree. CI reads the committed version file on the branch push. A tagging release requires a clean tree, and CI reacts to the pushed git tag.
 6. Do not commit or push tags unless the user asks; the skill authors CI config.
 7. If the repo has (or should have) `mise.toml`, follow `skills/mise`
    for the test/gate step. Do not leave a language image that disagrees with
@@ -567,7 +600,8 @@ Use `$$` so the container shell sees `$`. Copy this step from `references/templa
 
 - [ ] PR runs tests, does not push production tags
 - [ ] Push to main publishes rolling + immutable SHA (if image repo)
-- [ ] `git tag vX.Y.Z` produces SemVer image tags (if auto_tag)
+- [ ] Legacy `auto_tag`: `git tag vX.Y.Z` produces SemVer image tags
+- [ ] jf: `.tags` has the SHA, `latest`, `X.Y.Z`, and `vX.Y.Z`. The workflow does not list `tag`. A pull request cannot publish
 - [ ] No hardcoded app version in YAML
 - [ ] Plugin image major pinned
 - [ ] Secrets only via `from_secret`
@@ -594,8 +628,8 @@ Use `$$` so the container shell sees `$`. Copy this step from `references/templa
 
 | File                       | Content                                                                           |
 |----------------------------|-----------------------------------------------------------------------------------|
-| `references/versioning.md` | Tag matrix, auto_tag details, release checklist                                   |
-| `references/templates.md`  | Copy-paste pipelines (Go image, multi-step, Coolify)                              |
+| `references/versioning.md` | Tag matrix for both publish models, auto_tag details, release checklists          |
+| `references/templates.md`  | Copy-paste pipelines (Go image, jf tags_file, Coolify)                            |
 | `skills/mise`              | Toolchain pins; Woodpecker test steps via mise                                    |
 | `patterns/app-layout.md`   | Directories, builder, service keys, step names, Coolify skip, laptop native build |
 
@@ -606,7 +640,9 @@ Use `$$` so the container shell sees `$`. Copy this step from `references/templa
 | [database-s3-backup](https://github.com/mikeleitz/database-s3-backup) | Go gate, `auto_tag`, SHA, private registry    |
 | `references/templates.md` section 1                                   | One Go image: test, then publish              |
 | `references/templates.md` section 8                                   | Two native images on two agents, then Coolify |
-| `patterns/woodpecker.yml`                                             | Short pipeline with example hosts             |
+| `patterns/woodpecker.yml`                                             | Legacy git-tag `auto_tag`, example hosts      |
+| `patterns/woodpecker-jf.yml`                                          | jf version file, `tags_file`, example hosts   |
+| `references/templates.md` section 9                                   | Full jf pipeline                              |
 
 When the user asks for Woodpecker CI, image tagging, or `/woodpecker`, follow
 this skill end to end.

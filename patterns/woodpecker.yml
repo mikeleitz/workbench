@@ -1,4 +1,5 @@
-# Example Woodpecker pipeline. Hosts are examples.
+# Example Woodpecker pipeline for the legacy git-tag auto_tag model. Hosts are examples.
+# The jf version-file pipeline is patterns/woodpecker-jf.yml.
 # PR runs the test. Push, tag, and manual publish the image, then call Coolify.
 # A coolify_project_uuid value of skip skips the deploy call.
 # Full templates: skills/woodpecker/references/templates.md
@@ -51,7 +52,7 @@ steps:
           echo "coolify_project_uuid is skip. Skipping Coolify deploy."
           exit 0
         fi
-        curl -fsS -X GET "http://coolify.example.com:8000/api/v1/deploy?uuid=$${COOLIFY_PROJECT_UUID}&force=true" \
+        curl -fsS -X POST "http://coolify.example.com:8000/api/v1/deploy?uuid=$${COOLIFY_PROJECT_UUID}&force=true" \
           -H "Authorization: bearer $${COOLIFY_API_TOKEN}"
     environment:
       COOLIFY_API_TOKEN:

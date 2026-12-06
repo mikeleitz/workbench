@@ -20,7 +20,7 @@ An existing repo that already uses `api/` as the service directory keeps that di
 
 A Coolify config repo is compose and env only, with no application source. It is not this layout. Leave it on the Coolify deploy playbook in `skills/create-makefile`, with no Woodpecker pipeline.
 
-The compose skeleton is `patterns/compose.yaml`. A short pipeline is `patterns/woodpecker.yml`. Hosts in both files are examples (`registry.example.com`, `coolify.example.com`).
+The compose skeleton is `patterns/compose.yaml`. A short git-tag pipeline is `patterns/woodpecker.yml`. The jf version-file pipeline is `patterns/woodpecker-jf.yml`. Hosts in these files are examples (`registry.example.com`, `coolify.example.com`).
 
 ## Who builds the images
 
@@ -115,4 +115,4 @@ A repository secret replaces an organization secret of the same name. An organiz
 
 The secret's event list must include `push` and `manual`. A list that omits `manual` fails a manual run before the step starts. A pull request is safe when the deploy step's `when` excludes `pull_request`, because a filtered-out step does not resolve its secrets.
 
-Use `$$` so Woodpecker does not preprocess `$`. The example host is `http://coolify.example.com:8000`. The copy-paste step is in `skills/woodpecker/references/templates.md` section 3, and a short pipeline is `patterns/woodpecker.yml`.
+Use `$$` so Woodpecker does not preprocess `$`. The example host is `http://coolify.example.com:8000`. The copy-paste step is in `skills/woodpecker/references/templates.md` section 3. A short git-tag pipeline is `patterns/woodpecker.yml`. The jf version-file pipeline is `patterns/woodpecker-jf.yml`.

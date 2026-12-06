@@ -1,0 +1,80 @@
+# Example jf Woodpecker pipeline. Hosts are examples.
+# make release writes the version file and does not push a git tag.
+# Events: push, pull_request, manual. No tag event.
+# Image tags from VERSION via .tags: SHA, latest, X.Y.Z, vX.Y.Z.
+# .tags is gitignored. Publish uses tags_file and does not set auto_tag.
+# A branch filter does not stop a tag push, so tag stays off the event list.
+# A coolify_project_uuid value of skip skips the deploy call.
+# Full template: skills/woodpecker/references/templates.md section 9.
+# The git-tag auto_tag pipeline is patterns/woodpecker.yml.
+
+when:
+  event:
+    - push
+    - pull_request
+    - manual
+  branch:
+    - main
+
+steps:
+  check-release-version:
+    image: alpine:3.22
+    commands:
+      - |
+        set -eu
+        version=$(cat VERSION)
+        printf '%s\n' "$version" | grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+        grep -Fqx "ARG VERSION=$version" service/Dockerfile
+        if [ -n "$${CI_COMMIT_TAG:-}" ]; then
+          test "$${CI_COMMIT_TAG#v}" = "$version" || { echo 'Release tag disagrees with VERSION'; exit 1; }
+        fi
+        printf '%s\n' "$CI_COMMIT_SHA" latest "$version" "v$version" > .tags
+    when:
+      event: [push, pull_request, manual]
+
+  test:
+    image: golang:1.24
+    commands:
+      - test -z "$$(gofmt -l .)" || (echo "gofmt needed:" && gofmt -l . && exit 1)
+      - go vet ./...
+      - go test ./...
+    depends_on: [check-release-version]
+    when:
+      event: [push, pull_request, manual]
+
+  publish-service:
+    image: woodpeckerci/plugin-docker-buildx:6
+    settings:
+      repo: registry.example.com/ns/app-service
+      registry: registry.example.com
+      dockerfile: service/Dockerfile
+      platforms: linux/arm64/v8
+      tags_file: .tags
+      logins:
+        - registry: registry.example.com
+          username:
+            from_secret: registry_username
+          password:
+            from_secret: registry_password
+    depends_on: [test]
+    when:
+      event: [push, manual]
+
+  coolify-deploy:
+    image: curlimages/curl:latest
+    commands:
+      - |
+        if [ -z "$${COOLIFY_PROJECT_UUID:-}" ] || [ "$${COOLIFY_PROJECT_UUID}" = "skip" ]; then
+          echo "coolify_project_uuid is skip. Skipping Coolify deploy."
+          exit 0
+        fi
+        curl -fsS -X POST "http://coolify.example.com:8000/api/v1/deploy?uuid=$${COOLIFY_PROJECT_UUID}&force=true" \
+          -H "Authorization: bearer $${COOLIFY_API_TOKEN}"
+    environment:
+      COOLIFY_API_TOKEN:
+        from_secret: woodpecker_coolify_api_token
+      COOLIFY_PROJECT_UUID:
+        from_secret: coolify_project_uuid
+    depends_on: [publish-service]
+    when:
+      event: [push, manual]

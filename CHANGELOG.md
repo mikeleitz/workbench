@@ -26,3 +26,8 @@ measured close-out. The same numbers live in `changelog.jsonl`.
   (size XS, tokens 1165003, cost $0.28, calls 21, diff 4 files, +44 -11)
 - Add a pasteable inbox cleanup prompt under `prompts/`. It is not an agent skill, and `install.sh` does not copy it.
   (size XS, tokens 15000, est, diff 3 files, +58 -4)
+
+### Changed
+
+- Teach the public Woodpecker skill both release models, with example hosts. Add `patterns/woodpecker-jf.yml`. Coolify deploy examples use POST. The Makefile and mise skills point at the same split.
+  (size M, tokens 6735153, cost $1.39, calls 54, diff 10 files, +352 -116)

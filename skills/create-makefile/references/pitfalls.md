@@ -93,17 +93,17 @@ Host names, DNS, and proxy labels stay out of the public copy.
 
 ## Git helpers (`commit` / `release`)
 
-| Pitfall                                                                         | Better                                                                      |
-|---------------------------------------------------------------------------------|-----------------------------------------------------------------------------|
-| New repo uses section 8 `make release` to tag                                   | Empty repo uses section 0. `make release VERSION=X.Y.Z` writes files only   |
-| `make commit fix bug` tries to build `fix`                                      | Scope `MAKECMDGOALS` swallow with `foreach` + `eval` to commit/release only |
-| Global `%: ; @:`                                                                | Hides typos for every target; never use as default                          |
-| Message lost / wrong words                                                      | Prefer `MSG="…"` when automation or special chars                           |
-| `git push` of all remotes on release                                            | `git push origin <tag>` only                                                |
-| Lightweight tags only                                                           | Prefer `git tag -a` for release metadata                                    |
-| Expect image tag `v1.2.3` from git `v1.2.3`                                     | Woodpecker buildx `auto_tag` usually strips `v` → `1.2.3` (document it)     |
-| Agent runs `make commit`, a tagging `release`, or `jf git commit -r` unprompted | Those push. Implement the jf target. Do not push without a request          |
-| Local gate differs from CI gate                                                 | Align `make check` with Woodpecker `test` step                              |
+| Pitfall                                                                         | Better                                                                                                                          |
+|---------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------|
+| New repo uses section 8 `make release` to tag                                   | Empty repo uses section 0. `make release VERSION=X.Y.Z` writes files only                                                       |
+| `make commit fix bug` tries to build `fix`                                      | Scope `MAKECMDGOALS` swallow with `foreach` + `eval` to commit/release only                                                     |
+| Global `%: ; @:`                                                                | Hides typos for every target; never use as default                                                                              |
+| Message lost / wrong words                                                      | Prefer `MSG="…"` when automation or special chars                                                                               |
+| `git push` of all remotes on release                                            | `git push origin <tag>` only                                                                                                    |
+| Lightweight tags only                                                           | Prefer `git tag -a` for release metadata                                                                                        |
+| Expect image tag `v1.2.3` from git `v1.2.3`                                     | Legacy `auto_tag` usually strips `v`, so the image tag is `1.2.3`. A jf pipeline writes both `X.Y.Z` and `vX.Y.Z` into `.tags`. |
+| Agent runs `make commit`, a tagging `release`, or `jf git commit -r` unprompted | Those push. Implement the jf target. Do not push without a request                                                              |
+| Local gate differs from CI gate                                                 | Align `make check` with Woodpecker `test` step                                                                                  |
 
 See also: `skills/woodpecker` for CI tag matrix.
 

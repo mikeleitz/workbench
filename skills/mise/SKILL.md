@@ -22,9 +22,10 @@ If a repo uses at least one tool mise can version, the repo **gets a
 steps follow that file. They do not pick Homebrew, the OS, or an IDE
 download on their own.
 
-**This is not app/image versioning.** Git tags and Woodpecker `auto_tag`
-still own product and image versions. See the woodpecker skill in this shelf
-(`skills/woodpecker`).
+**This is not app/image versioning.** Product and image versions stay with
+the repo release. A jf repo publishes image tags from the committed version
+file. A legacy repo uses Woodpecker `auto_tag` on the git tag. See the
+woodpecker skill in this shelf (`skills/woodpecker`).
 mise owns **toolchain** versions.
 
 **This is not a second task runner.** Makefiles stay the human command
@@ -132,8 +133,8 @@ If one tool qualifies, add mise for that tool. Do not wait for a second.
    (or `./bin/mise exec --`) over a language image whose tag is a second
    source of truth.
 
-6. **Product versions stay in git.** mise does not replace SemVer tags
-   or image `auto_tag`.
+6. **Product versions stay with the release.** mise does not replace the
+   version file, SemVer tags, `tags_file`, or image `auto_tag`.
 
 7. **Make remains the command surface.** `make check` should work in a
    mise-activated shell. CI wraps that with `mise exec` so the image

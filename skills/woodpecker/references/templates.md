@@ -110,7 +110,7 @@ Runs after the publish steps that exist. The `depends_on` list below is a servic
           echo "coolify_project_uuid is skip. Skipping Coolify deploy."
           exit 0
         fi
-        curl -fsS -X GET "http://coolify.example.com:8000/api/v1/deploy?uuid=$${COOLIFY_PROJECT_UUID}&force=true" \
+        curl -fsS -X POST "http://coolify.example.com:8000/api/v1/deploy?uuid=$${COOLIFY_PROJECT_UUID}&force=true" \
           -H "Authorization: bearer $${COOLIFY_API_TOKEN}"
     environment:
       COOLIFY_API_TOKEN:
@@ -259,6 +259,72 @@ labels:
 depends_on:
   - check
 ```
+
+---
+
+## 9) jf version file (`tags_file`)
+
+Use this when `make release` writes version files and does not push a git tag. Events are `push`, `pull_request`, and `manual`. Do not list `tag`. jf pushes the commit and the tag separately. A tag event would build and deploy twice. A `branch: main` filter does not stop a tag push.
+
+`check-release-version` reads the version file, requires stable SemVer, checks each Dockerfile `ARG` that must match, and writes `.tags`. The four lines are the commit SHA, `latest`, `X.Y.Z`, and `vX.Y.Z`. Add `.tags` to `.gitignore`. Publish sets `tags_file: .tags` and does not set `auto_tag`. A pull request runs the check and the test. Native build, publish, and Coolify run on push and manual only. Coolify is `POST` with `force=true`. UUID `skip` exits 0. Copy that step from section 3. A short copy is `patterns/woodpecker-jf.yml`.
+
+If `CI_COMMIT_TAG` is set, `${CI_COMMIT_TAG#v}` must equal the version file. A module version file uses that path instead of root `VERSION`. The argument name is the one the Dockerfile already has (`ARG VERSION` below). Check every Dockerfile that bakes the version.
+
+```yaml
+# Events: push, pull_request, manual. No tag event.
+# Image tags: SHA, latest, X.Y.Z, vX.Y.Z from VERSION.
+# .tags is gitignored.
+# Secrets: registry_username, registry_password,
+#          woodpecker_coolify_api_token, coolify_project_uuid.
+
+when:
+  event: [push, pull_request, manual]
+  branch: main
+
+steps:
+  check-release-version:
+    image: alpine:3.22
+    commands:
+      - |
+        set -eu
+        version=$(cat VERSION)
+        printf '%s\n' "$version" | grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+        grep -Fqx "ARG VERSION=$version" Dockerfile
+        if [ -n "$${CI_COMMIT_TAG:-}" ]; then
+          test "$${CI_COMMIT_TAG#v}" = "$version" || { echo 'Release tag disagrees with VERSION'; exit 1; }
+        fi
+        printf '%s\n' "$CI_COMMIT_SHA" latest "$version" "v$version" > .tags
+    when:
+      event: [push, pull_request, manual]
+
+  test:
+    image: golang:1.24
+    commands:
+      - go test ./...
+    depends_on: [check-release-version]
+    when:
+      event: [push, pull_request, manual]
+
+  publish:
+    image: woodpeckerci/plugin-docker-buildx:6
+    settings:
+      repo: registry.example.com/ns/<name>
+      registry: registry.example.com
+      dockerfile: Dockerfile
+      platforms: linux/arm64/v8
+      tags_file: .tags
+      logins:
+        - registry: registry.example.com
+          username:
+            from_secret: registry_username
+          password:
+            from_secret: registry_password
+    depends_on: [test]
+    when:
+      event: [push, manual]
+```
+
+The Coolify step is section 3. Keep `POST` and `force=true`.
 
 ---
 

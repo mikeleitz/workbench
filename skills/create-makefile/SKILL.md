@@ -30,8 +30,9 @@ A product suite may keep its own preview-port list. This skill does not
 include one. Use the shared names in this file, and give each app a
 non-colliding default port.
 
-**CI / image tags:** when the repo has Woodpecker (or similar) that publishes
-SemVer from git tags, keep `make release` and CI aligned. Full pipeline rules:
+**CI / image tags:** keep `make release` and Woodpecker on the same model.
+A jf target writes version files, and CI reads that committed version.
+A legacy tagging target matches `auto_tag` on the git tag. Full pipeline rules:
 `skills/woodpecker`.
 
 **Toolchain versions:** if the repo uses Go, Java, Node, Python, or another
@@ -178,7 +179,9 @@ Do not run `jf git commit -r` unless a human asked to release or push.
       already versions that way (Coolify stack config, or an image repo whose
       CI still tags from `make release`). Do not add these to a new repo. Do
       not replace an existing legacy `release` with the jf target unless a
-      human asks. Woodpecker `auto_tag` still turns git tags into image tags.
+      human asks. A tagging release matches Woodpecker `auto_tag` on the git tag.
+      A file-only release matches a pipeline that reads the committed version
+      and does not run on the separate tag push.
 
 14. **Local gate and CI gate should match.** If Woodpecker runs gofmt + vet +
     test, `make check` should be the same intent so agents trust one story.
@@ -687,7 +690,7 @@ Do **not** add a global `%: ; @:` for the whole Makefile. That hides typos
 	@echo "  make release 1.2.3            same (v prefix added if missing)"
 ```
 
-**End-to-end release loop** (image-publishing repos):
+**Legacy release loop** (repos whose `make release` pushes the git tag):
 
 ```text
 make check
@@ -902,7 +905,7 @@ use this skeleton. It uses templates section 0 (jf `release`, no `exit 1`).
 - [ ] Compose service keys match `service`, `ui`, and `website` for the directories that exist. An existing `api` key stays until a human asks to rename it
 - [ ] If legacy `commit` / tagging `release` exist: help documents usage; missing-args fails; tagging release rejects dirty trees (smoke with dry checks)
 - [ ] If jf `release` exists: missing `VERSION` fails and leaves files unchanged; a bad `VERSION` fails the same way; the same version twice makes no further diff; `scripts/release.sh` has no `git commit`, `git tag`, or `git push`; help contains `jf git commit -r minor`. Do not run `jf`.
-- [ ] If Woodpecker present: release tag shape (`vX.Y.Z`) matches CI `auto_tag` expectations
+- [ ] If Woodpecker present: the release model matches CI. A file-only `release` feeds `tags_file` from the version file. A tagging `release` matches `auto_tag` on `vX.Y.Z`
 - [ ] If Coolify deploy repo: no fake `build`/`test`; `.env` gitignored; `down` keeps volumes; compose filename matches disk
 - [ ] If cold backup: `scripts/cold-backup.sh` + `make backup`; profile service `backup-to-s3` + `RUN_ONCE`; README documents Coolify cron
 - [ ] If this change touches a Java native component, the laptop native build succeeded (`patterns/app-layout.md`)
@@ -912,17 +915,17 @@ use this skeleton. It uses templates section 0 (jf `release`, no `exit 1`).
 
 ## Related skills and references
 
-| Resource                                                              | Use                                                                  |
-|-----------------------------------------------------------------------|----------------------------------------------------------------------|
-| `references/templates.md`                                             | Full copy-paste templates (empty repo, app, Coolify, Git)            |
-| `references/pitfalls.md`                                              | Debugging Make and review nits                                       |
-| `skills/woodpecker`                                                   | CI pipelines. Image tags from `make release` and git tags            |
-| `skills/woodpecker/references/versioning.md`                          | Event to image tag matrix                                            |
-| `skills/mise`                                                         | Toolchain pins (`mise.toml`). CI via `mise exec`                     |
-| `patterns/app-layout.md`                                              | Directories, builder, laptop native build, service keys, pull policy |
-| [database-s3-backup](https://github.com/mikeleitz/database-s3-backup) | Public Go Makefile: `##` help, compose, Git section                  |
-| templates section 0                                                   | jf `make release` contract (version files only)                      |
-| templates section 1b                                                  | Compose-only Coolify deploy Makefile                                 |
+| Resource                                                              | Use                                                                                                   |
+|-----------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------|
+| `references/templates.md`                                             | Full copy-paste templates (empty repo, app, Coolify, Git)                                             |
+| `references/pitfalls.md`                                              | Debugging Make and review nits                                                                        |
+| `skills/woodpecker`                                                   | CI pipelines. jf image tags come from the committed version. Legacy tags come from git via `auto_tag` |
+| `skills/woodpecker/references/versioning.md`                          | Event to image tag matrix                                                                             |
+| `skills/mise`                                                         | Toolchain pins (`mise.toml`). CI via `mise exec`                                                      |
+| `patterns/app-layout.md`                                              | Directories, builder, laptop native build, service keys, pull policy                                  |
+| [database-s3-backup](https://github.com/mikeleitz/database-s3-backup) | Public Go Makefile: `##` help, compose, Git section                                                   |
+| templates section 0                                                   | jf `make release` contract (version files only)                                                       |
+| templates section 1b                                                  | Compose-only Coolify deploy Makefile                                                                  |
 
 When the user says "add a Makefile", "make help", "make commit", "make release",
 "empty git repo", "jf git commit", "Coolify compose repo", "align make targets",

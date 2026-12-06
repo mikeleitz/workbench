@@ -143,6 +143,14 @@ make release VERSION=0.0.0
 The bare `make release` and the malformed version must fail and leave `VERSION`
 unchanged. The last command is idempotent.
 
+An existing application is not this empty case. Keep its current version in
+`VERSION`. With no git tags, the first `jf git commit -r patch` prepares
+`0.0.1`, because jf starts from `v0.0.0`. Tag the current version first when
+the next patch should continue from it. Do not create that tag unless a human
+asks. An image repo also updates Dockerfile version arguments and the build
+file that reads `VERSION`. Section 0 still writes root `VERSION` only until
+that later work.
+
 ---
 
 ## 1) Go binary + optional Compose
@@ -658,7 +666,7 @@ Help footer (inside `help:` after awk):
 	@echo "  VERSION   release tag (alternative to trailing words)"
 ```
 
-**Release loop with Woodpecker `auto_tag`:**
+**Legacy release loop with Woodpecker `auto_tag`.** A jf Makefile uses the version-file pipeline in the woodpecker skill instead.
 
 ```text
 make check
