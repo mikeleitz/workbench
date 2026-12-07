@@ -19,15 +19,76 @@ from later sections. Do not add `build` or `test` stubs that `exit 1`.
 `make release` writes version files only. It does not commit, tag, or push.
 Do not also add section 8 (`make commit`, tagging `make release`).
 
-The contract is this section.
+The contract is this section. It owns what the files contain and which
+publish level the help text names.
 
-| File                 | Role                                                  |
-|----------------------|-------------------------------------------------------|
-| `Makefile`           | `help` (default), `check`, and `release`              |
-| `scripts/release.sh` | Validate `RELEASE_VERSION` and write root `VERSION`   |
-| `VERSION`            | `0.0.0` until jf or a human supplies the next version |
-| `AGENTS.md`          | Include the literal `jf git commit -r minor`          |
-| `README.md`          | Include the literal `jf git commit -r minor`          |
+| File                 | Role                                                      |
+|----------------------|-----------------------------------------------------------|
+| `Makefile`           | `help` (default), `check`, and `release`                  |
+| `scripts/release.sh` | Validate `RELEASE_VERSION` and write root `VERSION`       |
+| `VERSION`            | `0.0.0` until jf or a human supplies the next version     |
+| `AGENTS.md`          | Same `jf git commit -r <level>` as the help footer        |
+| `README.md`          | Same `jf git commit -r <level>` as the help footer        |
+| `docs/northstar.md`  | Northstar. Name-level when that is all you know.          |
+| `CHANGELOG.md`       | Keep a Changelog entry for this setup                     |
+| `changelog.jsonl`    | One JSON line for the same entry                          |
+
+`<level>` is `patch`, `minor`, or `major`. All three call `make release`.
+Pick one level and use that exact command in the help footer, `AGENTS.md`,
+`README.md`, and the three `make check` greps.
+
+1. Use the level the human names.
+2. Otherwise use the level sibling repos in the same parent already document. easy-easy documents `patch`, as an example.
+3. Otherwise use `minor`.
+
+The sample below uses `minor`. Replace that word in the help footer and in
+the three greps when the chosen level is not `minor`. Do not document one
+level and grep for another.
+
+When `VERSION` is `0.0.0` and the repo has no tags, jf starts from `v0.0.0`.
+The first release prepares `0.0.1` for `patch`, `0.1.0` for `minor`, or
+`1.0.0` for `major`. Say that in `README.md`. Tell the human to tag the
+current version first only when `VERSION` is already ahead of `v0.0.0`. Do
+not create that tag unless a human asks.
+
+Do not add `mise.toml` only to satisfy this Makefile. Do not add empty
+`service/`, `ui/`, or `website/` directories. An empty tree with no source
+is not an application yet.
+
+Write `docs/northstar.md` in this pass, after the Makefile. The title is
+`# Northstar`. These headings stay, in this order: Vision, Purpose,
+Boundaries, Problem, Use cases. Take Vision, Purpose, and Boundaries from
+the human or from docs the repo already states. When the only signal is the
+repo name, write those three from the name. Do not invent how this repo
+plugs into other products. Problem and Use cases stay `None.` Say in the
+reply that the edges are thin.
+
+```markdown
+# Northstar
+
+## Vision
+
+One or two sentences on where the repo is going.
+
+## Purpose
+
+What the repo is for.
+
+## Boundaries
+
+What belongs here, and what stays outside it.
+
+## Problem
+
+None.
+
+## Use cases
+
+None.
+```
+
+This setup is a user-asked change. Add a Keep a Changelog bullet and one
+`changelog.jsonl` object. Do not put token integers in `AGENTS.md`.
 
 `release` must use `export RELEASE_VERSION := $(value VERSION)` so a missing
 `VERSION` is empty. Do not run `jf git commit -r` unless a human asked to
@@ -124,10 +185,11 @@ printf 'Prepared version %s. No commit, tag, build, or publication performed.\n'
 0.0.0
 ```
 
-Create `AGENTS.md` and `README.md` if they are missing. Each needs the literal
-`jf git commit -r minor` plus one sentence: `make release` writes `VERSION`
-only. It does not commit, tag, or push. Do not fill a product README just to
-satisfy the grep.
+Create `AGENTS.md` and `README.md` if they are missing. Each needs the same
+`jf git commit -r <level>` the help footer uses, plus one sentence:
+`make release` writes `VERSION` only. It does not commit, tag, or push.
+Do not fill a product README just to satisfy the grep. Also write
+`docs/northstar.md` and the changelog pair, as specified above.
 
 Verify without calling jf:
 
@@ -142,6 +204,12 @@ make release VERSION=0.0.0
 
 The bare `make release` and the malformed version must fail and leave `VERSION`
 unchanged. The last command is idempotent.
+
+For a dirty-tree check, copy a file aside, add a line, run `make release` with
+a valid version, and confirm the extra line survived. Copy the file back, then
+set `VERSION` back with `make release` and the starting version. Do not
+`git checkout` a file this pass created or filled. On an empty repo, `HEAD`
+may hold an empty `README`.
 
 An existing application is not this empty case. Keep its current version in
 `VERSION`. With no git tags, the first `jf git commit -r patch` prepares

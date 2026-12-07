@@ -29,6 +29,8 @@ measured close-out. The same numbers live in `changelog.jsonl`.
 
 ### Changed
 
+- An empty repo uses one publish level. The human's word wins, then the level sibling repos already document, then `minor`. Help, `AGENTS.md`, `README.md`, and `make check` share that command. A name-only repo still gets a northstar, and a dirty-tree check restores files from a copy.
+  (size S, tokens 4109865, cost $0.88, calls 39, diff 3 files, +103 -25)
 - A Quarkus `.dockerignore` that starts with `*` must re-include `VERSION` when the Dockerfile copies that file. Otherwise the image build fails with `/VERSION` not found.
   (size XS, tokens 12976353, cost $2.83, calls 103, diff 1 file, +2 -0)
 - Teach the public Woodpecker skill both release models, with example hosts. Add `patterns/woodpecker-jf.yml`. Coolify deploy examples use POST. The Makefile and mise skills point at the same split.

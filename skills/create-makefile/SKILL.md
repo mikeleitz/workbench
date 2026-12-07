@@ -6,12 +6,13 @@ description: >
   for Go, Node/static, Gradle/Quarkus, Docker Compose, hybrid repos, Coolify
   deployment repos (compose + env only, no app source), and release wiring.
   New and empty git repos get a jf `make release` that writes version files
-  only, so `jf git commit -r minor` can run. Legacy `make commit` / tagging
+  only, so `jf git commit -r patch`, `minor`, or `major` can run. The level
+  is in templates section 0. Legacy `make commit` / tagging
   `make release` stay for repos that already publish that way (Coolify config,
   Woodpecker image tags). Captures first principles, heuristics, Make language
   rules, anti-patterns, and templates. Use when the user wants a Makefile,
   make targets, `make help`, bare-make options list, an empty initialized git
-  repo, `jf git commit -r minor`, make commit/release, Coolify deploy compose
+  repo, `jf git commit -r patch`, `jf git commit -r minor`, make commit/release, Coolify deploy compose
   repo, a compose-only deploy stack, align sibling Makefiles, or runs
   /create-makefile. When make preview serves an app that has user accounts,
   add a preview-only sign-in selector for the relevant test users.
@@ -56,10 +57,13 @@ help text or comments meant as prose.
 **Empty initialized git repo:** if `git rev-parse --is-inside-work-tree`
 succeeds and the root has no `Makefile`, add the jf release surface before
 other work. Copy `references/templates.md` section 0. That section is the
-contract: `make release VERSION=X.Y.Z` writes `VERSION` only. It does not
-commit, tag, push, or publish. It must succeed on a dirty tree. Missing or
-invalid `VERSION` fails and leaves files unchanged.
-Do not run `jf git commit -r` unless a human asked to release or push.
+contract. It picks one publish level (`patch`, `minor`, or `major`) for the
+help footer, `AGENTS.md`, `README.md`, and `make check`. It also writes
+`docs/northstar.md` and the changelog pair. `make release VERSION=X.Y.Z`
+writes `VERSION` only. It does not commit, tag, push, or publish. It must
+succeed on a dirty tree. Missing or invalid `VERSION` fails and leaves files
+unchanged. Do not run `jf git commit -r` unless a human asked to release or
+push.
 
 **Application repos** use `service/`, `ui/`, and `website/` for the parts they have. Each one is its own image, in one repo and one compose file. Every compose service sets `pull_policy: always`. Who builds the images is `patterns/app-layout.md`.
 
@@ -70,7 +74,9 @@ Do not run `jf git commit -r` unless a human asked to release or push.
 1. **Classify the repo** before writing:
    - **Empty initialized git repo:** git works, no Makefile yet. Start from
      templates section 0 (`help`, `check`, `release` that writes `VERSION`
-     only). Then add real stack targets. Do not ship `exit 1` stubs.
+     only). Use the publish level in that section. Then add real stack
+     targets. Do not ship `exit 1` stubs. Do not add empty `service/`, `ui/`,
+     or `website/` directories.
    - **App / library:** has source + build tool (`go.mod`, `package.json`, Gradle, …)
    - **Hybrid:** source + Dockerfile + compose
    - **Application:** source lives in `service/`, `ui/`, and `website/` for the parts it has. Each one is its own image. One compose file. Image builder: `patterns/app-layout.md`.
@@ -172,8 +178,9 @@ Do not run `jf git commit -r` unless a human asked to release or push.
     - **jf (default for a new or empty app repo):** `make release VERSION=X.Y.Z`
       writes internal version files only. It does not commit, tag, push, or
       publish. It must succeed on a dirty tree. Combined publish, message on
-      stdin: `printf '%s\n' "message" | jf git commit -r minor`. Copy
-      `references/templates.md` section 0. That section is the contract.
+      stdin: `printf '%s\n' "message" | jf git commit -r <level>`. The level
+      is in templates section 0. Copy that section. That section is the
+      contract.
     - **Legacy Make git helpers (optional):** `commit` = add + commit + push.
       `release` = annotated tag + push tag, clean tree. Use only when the repo
       already versions that way (Coolify stack config, or an image repo whose
@@ -636,8 +643,9 @@ An application uses `service/`, `ui/`, and `website/` for the parts it has, each
 
 **New and empty repos do not use this section.** They use templates section 0:
 `make release VERSION=X.Y.Z` writes version files only, and a human publishes
-with `jf git commit -r minor`. This section is the legacy Make `commit` and
-tagging `release` for repos that already publish that way.
+with `jf git commit -r <level>` (templates section 0). This section is the
+legacy Make `commit` and tagging `release` for repos that already publish
+that way.
 
 Use when the repo publishes images/packages from **git tags** created by Make
 (see woodpecker skill). Canonical implementation:
@@ -904,7 +912,7 @@ use this skeleton. It uses templates section 0 (jf `release`, no `exit 1`).
 - [ ] An application uses `service/`, `ui/`, and `website/` for the parts it has, each as its own image, and one compose file
 - [ ] Compose service keys match `service`, `ui`, and `website` for the directories that exist. An existing `api` key stays until a human asks to rename it
 - [ ] If legacy `commit` / tagging `release` exist: help documents usage; missing-args fails; tagging release rejects dirty trees (smoke with dry checks)
-- [ ] If jf `release` exists: missing `VERSION` fails and leaves files unchanged; a bad `VERSION` fails the same way; the same version twice makes no further diff; `scripts/release.sh` has no `git commit`, `git tag`, or `git push`; help contains `jf git commit -r minor`. Do not run `jf`.
+- [ ] If jf `release` exists: missing `VERSION` fails and leaves files unchanged; a bad `VERSION` fails the same way; the same version twice makes no further diff; `scripts/release.sh` has no `git commit`, `git tag`, or `git push`; help, `AGENTS.md`, and `README.md` contain the same `jf git commit -r <level>` from templates section 0. A dirty-tree check restores files from a copy, not `git checkout`. Do not run `jf`.
 - [ ] If Woodpecker present: the release model matches CI. A file-only `release` feeds `tags_file` from the version file. A tagging `release` matches `auto_tag` on `vX.Y.Z`
 - [ ] If Coolify deploy repo: no fake `build`/`test`; `.env` gitignored; `down` keeps volumes; compose filename matches disk
 - [ ] If cold backup: `scripts/cold-backup.sh` + `make backup`; profile service `backup-to-s3` + `RUN_ONCE`; README documents Coolify cron
@@ -924,7 +932,7 @@ use this skeleton. It uses templates section 0 (jf `release`, no `exit 1`).
 | `skills/mise`                                                         | Toolchain pins (`mise.toml`). CI via `mise exec`                                                      |
 | `patterns/app-layout.md`                                              | Directories, builder, laptop native build, service keys, pull policy                                  |
 | [database-s3-backup](https://github.com/mikeleitz/database-s3-backup) | Public Go Makefile: `##` help, compose, Git section                                                   |
-| templates section 0                                                   | jf `make release` contract (version files only)                                                       |
+| templates section 0                                                   | jf `make release` contract: version files, publish level, northstar                                   |
 | templates section 1b                                                  | Compose-only Coolify deploy Makefile                                                                  |
 
 When the user says "add a Makefile", "make help", "make commit", "make release",
